@@ -1,17 +1,18 @@
 # Docker и Docker Compose — практическая работа
 
-
-**Студент:** Валутин Даниил Евгеньевич  
+**Студент:** Ваулин Даниил Евгеньевич  
 **Docker Hub:** [suslik2006/custom-nginx](https://hub.docker.com/r/suslik2006/custom-nginx/)  
-**Дата выполнения основной практики:** 28–29 ноября 2026 года.
+**Дата выполнения:** 28–29 ноября 2026 года.
 
 ## Среда выполнения
 
-Работа выполнена на личной рабочей станции Windows с Docker Desktop и Linux-контейнерами через WSL 2. Команды хоста выполнялись в PowerShell, команды внутри контейнеров — в Bash. Это отличается от требования задания использовать Linux-рабочую станцию или VM: Linux-команды хоста `date`, `sleep` и `ss` заменены соответствующими командами PowerShell. Команды внутри Linux-контейнеров выполнялись без такой замены.
+Работа выполнена на личной рабочей станции Windows с Docker Desktop и Linux-контейнерами через WSL 2. Команды хоста выполнялись в PowerShell, команды внутри контейнеров — в Bash.
+
+В отличие от указанной в задании Linux-среды, команды хоста `date`, `sleep` и `ss` заменены аналогами PowerShell. Команды внутри Linux-контейнеров выполнялись без такой замены.
 
 | Компонент | Версия / значение |
 | --- | --- |
-| Docker Desktop при установке | 4.99.0 |
+| Docker Desktop | 4.99.0 |
 | Docker Engine / CLI | 29.9.3 |
 | Docker Compose | v5.7.0 |
 | Контекст Docker | desktop-linux |
@@ -20,7 +21,7 @@
 | ОС внутри nginx-контейнера | Debian GNU/Linux 10 (buster) |
 | Portainer | Community Edition 2.45.4 LTS |
 
-Docker Desktop установлен с backend WSL 2. После включения необходимых компонентов Windows работоспособность проверена командами:
+После установки Docker Desktop работоспособность проверена командами:
 
 ```powershell
 docker version
@@ -30,16 +31,19 @@ docker run --rm hello-world
 
 Контейнер вывел `Hello from Docker!`. Доступ к Docker Hub работал, поэтому настройка registry-mirrors не потребовалась.
 
-
 ## Задача 1. Создание и публикация образа
 
-Создан публичный Docker Hub-репозиторий `suslik2006/custom-nginx`. Скачан базовый образ:
+Создан публичный Docker Hub-репозиторий `suslik2006/custom-nginx`.
+
+Скачан базовый образ:
 
 ```powershell
 docker pull nginx:1.21.1
 ```
 
-Рабочий каталог проекта — `C:\Users\Даниил\custom-nginx`. Создан файл [index.html](index.html):
+Рабочий каталог проекта — `C:\Users\Даниил\custom-nginx`.
+
+Создан файл [index.html](index.html):
 
 ```html
 <html>
@@ -59,14 +63,14 @@ FROM nginx:1.21.1
 COPY index.html /usr/share/nginx/html/index.html
 ```
 
-Сборка и просмотр образа:
+Образ собран и проверен:
 
 ```powershell
 docker build -t custom-nginx:1.0.0 .
 docker images custom-nginx
 ```
 
-Сборка завершилась успешно. Затем выполнена авторизация через браузер командой `docker login` и публикация:
+Затем выполнена авторизация через браузер и публикация:
 
 ```powershell
 docker login
@@ -74,7 +78,7 @@ docker tag custom-nginx:1.0.0 suslik2006/custom-nginx:1.0.0
 docker push suslik2006/custom-nginx:1.0.0
 ```
 
-Результат push:
+Результат загрузки:
 
 ```text
 1.0.0: digest: sha256:a9e09869a96d28d7af9ac04a80510a34338b82418e8a5581226af2f9da0366a3 size: 856
@@ -84,18 +88,23 @@ docker push suslik2006/custom-nginx:1.0.0
 
 **Ответ:** [публичная страница образа custom-nginx](https://hub.docker.com/r/suslik2006/custom-nginx/general).
 
-
 ![Образ custom-nginx и тег 1.0.0 в Docker Hub](screenshots/task1-dockerhub.jpg)
 
 ## Задача 2. Запуск контейнера
 
-Контейнер запущен в фоне с именем, содержащим ФИО латиницей, и публикацией только на loopback-интерфейсе хоста:
+Контейнер запущен в фоне с именем, содержащим ФИО латиницей:
 
 ```powershell
 $fio = Read-Host "Введи ФИО латиницей через дефис"
 ```
 
-Введённое значение: `Valutin-Daniil-Evgenevich`.
+Введённое значение:
+
+```text
+Vaulin-Daniil-Evgenevich
+```
+
+Запуск и переименование без удаления контейнера:
 
 ```powershell
 docker run -d --name "${fio}-custom-nginx-t2" -p 127.0.0.1:8080:80 suslik2006/custom-nginx:1.0.0
@@ -103,7 +112,11 @@ docker rename "${fio}-custom-nginx-t2" custom-nginx-t2
 docker ps
 ```
 
-Переименование выполнено без удаления контейнера. Его ID начинается с `0e24a2942478`, итоговое имя — `custom-nginx-t2`. В публикации портов отображается `127.0.0.1:8080->80/tcp`.
+Параметр `-d` запускает контейнер в фоне. Параметр `-p 127.0.0.1:8080:80` публикует порт 80 контейнера на порту 8080 loopback-интерфейса хоста.
+
+Контейнер получил итоговое имя `custom-nginx-t2`. В публикации портов отображается `127.0.0.1:8080->80/tcp`.
+
+![Запуск и переименование контейнера](screenshots/task2-run-rename.jpg)
 
 Проверочная последовательность адаптирована для PowerShell:
 
@@ -117,25 +130,26 @@ docker exec -it custom-nginx-t2 base64 /usr/share/nginx/html/index.html
 curl.exe -i http://127.0.0.1:8080
 ```
 
-`Get-NetTCPConnection` показал состояние `Listen` на `127.0.0.1:8080`. Команда `base64` вывела закодированное содержимое страницы. Запрос curl вернул `HTTP/1.1 200 OK`, заголовок `Server: nginx/1.21.1` и созданную HTML-страницу.
-
 | Команда из Linux-условия | Использованная команда Windows |
 | --- | --- |
 | date | Get-Date |
 | sleep 0.150 | Start-Sleep -Milliseconds 150 |
 | ss -tlpn с фильтром порта | Get-NetTCPConnection с фильтрами адреса, порта и состояния |
-| curl | curl.exe — явный вызов программы, а не псевдонима PowerShell |
+| curl | curl.exe |
 
-
-![Запуск и переименование контейнера](screenshots/task2-run-rename.jpg)
+`Get-NetTCPConnection` показал состояние `Listen` на `127.0.0.1:8080`. Команда `base64` вывела закодированное содержимое страницы.
 
 ![Дата, состояние контейнера, порт, логи и Base64](screenshots/task2-checks.jpg)
+
+Запрос curl вернул `HTTP/1.1 200 OK`, заголовок `Server: nginx/1.21.1` и созданную HTML-страницу.
 
 ![Ответ HTTP 200 и наша страница](screenshots/task2-curl.jpg)
 
 ## Задача 3. Подключение к процессу и изменение порта nginx
 
 ### Подключение и остановка
+
+Выполнены команды:
 
 ```powershell
 docker attach --help
@@ -150,14 +164,13 @@ docker ps -a
 
 Контейнер перешёл в состояние `Exited (0)`. В логах видны завершение worker-процессов с кодом 0 и выход основного процесса.
 
-**Объяснение:** `docker attach` подключает терминал к потокам основного процесса. При стандартной передаче сигналов Ctrl+C отправляет SIGINT nginx. nginx обрабатывает этот сигнал завершением. Когда основной процесс контейнера заканчивается, контейнер останавливается. Код 0 в данном выполнении указывает на нормальное завершение.
-
+**Объяснение:** `docker attach` подключает терминал к потокам основного процесса контейнера. При стандартной передаче сигналов Ctrl+C отправляет SIGINT процессу nginx. nginx обрабатывает этот сигнал завершением. Когда основной процесс заканчивается, контейнер останавливается. Код 0 в данном случае указывает на нормальное завершение.
 
 ![Завершение nginx и состояние Exited после Ctrl+C](screenshots/task3-attach.jpg)
 
 ### Перезапуск и установка редактора
 
-На хосте:
+На хосте выполнены команды:
 
 ```powershell
 docker start custom-nginx-t2
@@ -171,7 +184,9 @@ cat /etc/os-release
 apt-get update
 ```
 
-Обнаружена Debian 10 (buster). Первая попытка обновления завершилась ошибками 404: старые источники больше не содержали нужные репозитории. Источники заменены архивными, предварительно сохранена копия:
+В контейнере установлена Debian 10 (buster). Первая попытка обновления завершилась ошибками 404: старые адреса больше не содержали необходимые репозитории.
+
+Источники заменены архивными, предварительно сохранена копия настроек:
 
 ```bash
 cp /etc/apt/sources.list /etc/apt/sources.list.backup
@@ -183,8 +198,7 @@ apt-get update
 apt-get install -y nano curl
 ```
 
-Повторное обновление завершилось строкой `Reading package lists... Done`, без ошибок 404.
-
+Повторное обновление завершилось без ошибок 404. Установлены редактор nano и curl.
 
 ### Изменение конфигурации и reload
 
@@ -201,19 +215,25 @@ listen       81;
 listen  [::]:81;
 ```
 
-Проверка и применение:
+Проверка конфигурации:
 
 ```bash
 grep -n 'listen' /etc/nginx/conf.d/default.conf
 nginx -t
+```
+
+nginx сообщил `syntax is ok` и `test is successful`.
+
+![Редактирование в nano, listen 81 и успешная проверка конфигурации](screenshots/task3-config.jpg)
+
+Изменения применены командой reload, затем проверены оба порта:
+
+```bash
 nginx -s reload
 curl http://127.0.0.1:80 ; curl http://127.0.0.1:81
 ```
 
-Проверка конфигурации завершилась сообщениями `syntax is ok` и `test is successful`. После reload запрос к порту 80 вернул `Connection refused`, а запрос к 81 — нашу HTML-страницу.
-
-
-![Редактирование в nano, listen 81 и успешная проверка конфигурации](screenshots/task3-config.jpg)
+Запрос к порту 80 вернул `Connection refused`, а запрос к порту 81 — нашу HTML-страницу.
 
 ![Reload и ответы портов 80 и 81 внутри контейнера](screenshots/task3-reload.jpg)
 
@@ -225,7 +245,7 @@ curl http://127.0.0.1:80 ; curl http://127.0.0.1:81
 exit
 ```
 
-В PowerShell:
+В PowerShell выполнены команды:
 
 ```powershell
 Get-NetTCPConnection -LocalAddress 127.0.0.1 -LocalPort 8080 -State Listen
@@ -233,18 +253,21 @@ docker port custom-nginx-t2
 curl.exe --max-time 5 http://127.0.0.1:8080
 ```
 
-Порт хоста продолжает слушаться, а `docker port` показывает:
+Порт хоста продолжает слушаться. Команда `docker port` показывает:
 
 ```text
 80/tcp -> 127.0.0.1:8080
 ```
 
-curl возвращает `curl: (52) Empty reply from server`.
+curl возвращает:
 
-**Объяснение:** публикация Docker осталась `8080 → 80`, тогда как nginx теперь слушает 81. Перезагрузка nginx меняет конфигурацию приложения, но не правила публикации контейнера. Поэтому внешний запрос больше не достигает работающего HTTP-сервера.
+```text
+curl: (52) Empty reply from server
+```
+
+**Объяснение:** публикация Docker осталась `8080 → 80`, тогда как nginx теперь слушает порт 81. Reload nginx меняет конфигурацию приложения, но не правила публикации портов Docker. Поэтому внешний запрос больше не достигает работающего HTTP-сервера.
 
 **Дополнительный пункт 11 не выполнялся.**
-
 
 ![Публикация Docker не изменилась: ошибка запроса к 8080](screenshots/task3-host-check.jpg)
 
@@ -259,7 +282,6 @@ docker ps -a
 ```
 
 Флаг `-f` принудительно завершает основной процесс и удаляет контейнер. Последняя команда показала пустой список контейнеров.
-
 
 ![Удаление работающего контейнера с флагом -f](screenshots/task3-remove.jpg)
 
@@ -276,6 +298,8 @@ docker ps
 ```
 
 `${PWD}` в PowerShell передаёт текущий рабочий каталог, аналогично `$(pwd)` в Bash. В обоих контейнерах он подключён в `/data` ключом `-v`. Оба контейнера работают в фоне.
+
+![Запуск CentOS и Debian с общим bind mount](screenshots/task4-start.jpg)
 
 Подключение к первому контейнеру:
 
@@ -296,10 +320,17 @@ exit
 ```powershell
 'File created on Windows host' | Set-Content -Encoding ascii from-host.txt
 Get-ChildItem
+```
+
+![Создание файлов в CentOS и на хосте](screenshots/task4-create.jpg)
+
+Подключение к Debian:
+
+```powershell
 docker exec -it debian-t4 bash
 ```
 
-Во втором контейнере:
+Во втором контейнере выполнены команды:
 
 ```bash
 ls -la /data
@@ -316,18 +347,13 @@ File created on Windows host
 
 **Объяснение:** оба контейнера используют bind mount одного каталога хоста. Файлы хранятся в общей папке Windows, поэтому файл из CentOS доступен на хосте и в Debian, а файл с хоста — в обоих контейнерах.
 
-
-![Запуск CentOS и Debian с общим bind mount](screenshots/task4-start.jpg)
-
-![Создание файлов в CentOS и на хосте](screenshots/task4-create.jpg)
-
 ![Листинг и чтение обоих файлов из Debian](screenshots/task4-read.jpg)
 
 ## Задача 5. Compose, локальный registry и Portainer
 
 ### Два файла и выбор конфигурации
 
-Создан каталог `C:\Users\Даниил\docker-task5`. В нём размещены исходные манифесты.
+Создан каталог `C:\Users\Даниил\docker-task5`. В нём размещены два исходных манифеста.
 
 Первоначальный `compose.yaml`:
 
@@ -341,7 +367,7 @@ services:
       - /var/run/docker.sock:/var/run/docker.sock
 ```
 
-`docker-compose.yaml`:
+Файл `docker-compose.yaml`:
 
 ```yaml
 version: "3"
@@ -352,7 +378,11 @@ services:
       - "5000:5000"
 ```
 
-Для доступа к Portainer в режиме host использована настройка Docker Desktop **Settings → Resources → Network → Enable host networking**.
+Для доступа к Portainer в режиме host включена настройка Docker Desktop:
+
+**Settings → Resources → Network → Enable host networking**.
+
+Выполнены команды:
 
 ```powershell
 Get-Content compose.yaml
@@ -361,11 +391,14 @@ docker compose up -d
 docker compose ps
 ```
 
+![Исходные Compose-файлы](screenshots/task5-01-files.jpg)
+
 Compose сообщил о нескольких подходящих файлах и указал `Using ...\compose.yaml`. Запущен только сервис Portainer.
 
-**Ответ:** при стандартном выборе `compose.yaml` имеет приоритет. Имя `docker-compose.yaml` поддерживается для совместимости, но второй файл не объединяется с первым автоматически. Предупреждение `version is obsolete` означает, что верхний ключ `version` устарел и игнорируется.
+**Ответ:** при стандартном выборе `compose.yaml` имеет приоритет. Имя `docker-compose.yaml` поддерживается для совместимости, но второй файл автоматически с первым не объединяется.
 
-![Исходные Compose-файлы](screenshots/task5-01-files.jpg)
+Предупреждение `version is obsolete` означает, что верхний ключ `version` устарел и игнорируется.
+
 ![Первый запуск и выбор compose.yaml](screenshots/task5-02-first-start.jpg)
 
 ### Подключение второго файла через include
@@ -389,7 +422,11 @@ volumes:
   portainer_data:
 ```
 
-Параметр `--http-enabled` включил HTTP-интерфейс Portainer, а именованный том сохранил его данные. После изменения:
+Параметр `--http-enabled` включил HTTP-интерфейс Portainer, а именованный том сохраняет его данные.
+
+![Итоговый compose.yaml с include](screenshots/task5-03-include.jpg)
+
+После изменения выполнены команды:
 
 ```powershell
 Get-Content compose.yaml
@@ -397,12 +434,18 @@ docker compose up -d
 docker compose ps
 ```
 
-Запущены два сервиса: `docker-task5-portainer-1` и `docker-task5-registry-1`. Порт registry опубликован как `5000:5000`.
+Запущены два сервиса:
 
-![Итоговый compose.yaml с include](screenshots/task5-03-include.jpg)
+- `docker-task5-portainer-1`;
+- `docker-task5-registry-1`.
+
+Порт registry опубликован как `5000:5000`.
+
 ![Оба сервиса запущены](screenshots/task5-04-both-services.jpg)
 
 ### Публикация образа в локальном registry
+
+Выполнены команды:
 
 ```powershell
 docker tag suslik2006/custom-nginx:1.0.0 127.0.0.1:5000/custom-nginx:latest
@@ -420,9 +463,13 @@ Push завершился успешно. Проверка API вернула:
 
 ### Настройка Portainer и запуск стека
 
-Portainer открыт по адресу `http://127.0.0.1:9000`. В задании для первого открытия указан HTTPS на 9000, однако использован HTTP на 9000 с явно включённым `--http-enabled`. Для стандартного HTTPS Portainer используется другой порт — 9443.
+Portainer открыт по адресу `http://127.0.0.1:9000`.
 
-Создан пользователь `admin`. Для первичной настройки новая версия потребовала setup token из журнала сервера. Пароль и setup token в отчёт и репозиторий не включаются. После создания администратора пропущена настройка Edge Compute, выбрано **Get Started**, затем локальное окружение `local`.
+В задании для первого открытия указан HTTPS на порту 9000. В данной конфигурации использован HTTP на 9000 с явно включённым `--http-enabled`. Стандартный HTTPS-порт Portainer — 9443.
+
+Создан пользователь `admin`. Для первичной настройки новая версия потребовала setup token из журнала сервера. Пароль и setup token в отчёт и репозиторий не включаются.
+
+После создания администратора пропущена настройка Edge Compute, выбрано **Get Started**, затем локальное окружение `local`.
 
 В **Stacks → Add stack → Web editor** создан стек `custom-nginx-stack` с манифестом:
 
@@ -436,14 +483,23 @@ services:
       - "9090:80"
 ```
 
-Нажата кнопка **Deploy the stack**. После развёртывания страница `http://127.0.0.1:9090` показала `Hey, ZGU!` и `I will be IT Engineer!`.
-
 ![Имя стека и Compose в Web editor](screenshots/task5-06-stack-editor.jpg)
+
+Нажата кнопка **Deploy the stack**. После развёртывания страница `http://127.0.0.1:9090` показала:
+
+```text
+Hey, ZGU!
+I will be IT Engineer!
+```
+
 ![Страница nginx на порту 9090](screenshots/task5-07-nginx-page.jpg)
 
-В **Containers** выбран контейнер `custom-nginx-stack-nginx-1`, открыт **Inspect → Tree**, раскрыт **Config**. На двух снимках с перекрытием показан диапазон от `AppArmorProfile` до `Driver`. В `Config.Image` указано `127.0.0.1:5000/custom-nginx`, в `Driver` — `overlayfs`.
+В **Containers** выбран контейнер `custom-nginx-stack-nginx-1`, открыт **Inspect → Tree**, раскрыт **Config**.
+
+На двух снимках с перекрытием показан диапазон от `AppArmorProfile` до `Driver`. В `Config.Image` указано `127.0.0.1:5000/custom-nginx`, в `Driver` — `overlayfs`.
 
 ![Inspect: AppArmorProfile и раскрытый Config](screenshots/task5-08-inspect-1.jpg)
+
 ![Inspect: окончание Config и Driver](screenshots/task5-08-inspect-2.jpg)
 
 ### Orphan-контейнер и завершение проекта
@@ -457,13 +513,15 @@ Remove-Item compose.yaml
 docker compose up -d
 ```
 
-Compose выбрал оставшийся `docker-compose.yaml` и вывел:
+Compose выбрал оставшийся `docker-compose.yaml` и вывел предупреждение:
 
 ```text
 Found orphan containers (docker-task5-portainer-1) for this project.
 ```
 
-**Объяснение:** Portainer создан в составе этого проекта, но после удаления основного файла в текущем манифесте описан только registry. Поэтому существующий контейнер Portainer больше не соответствует ни одному сервису текущей конфигурации. Compose предлагает удалить такие контейнеры с `--remove-orphans`.
+**Объяснение:** Portainer создан в составе этого проекта, но после удаления основного файла в текущем манифесте описан только registry. Поэтому существующий контейнер Portainer больше не соответствует ни одному сервису текущей конфигурации. Compose предлагает удалить такие контейнеры с флагом `--remove-orphans`.
+
+![Предупреждение об orphan-контейнере](screenshots/task5-09-orphan-warning.jpg)
 
 Предложенное действие выполнено:
 
@@ -472,7 +530,11 @@ docker compose up -d --remove-orphans
 docker compose ps
 ```
 
-Portainer удалён; в списке остался только registry. После этого проект погашен **одной командой**:
+Portainer удалён, в списке остался только registry.
+
+![Удаление orphan-контейнера Portainer](screenshots/task5-10-remove-orphans.jpg)
+
+После этого проект погашен **одной командой**:
 
 ```powershell
 docker compose down
@@ -484,19 +546,8 @@ docker compose down
 docker compose ps -a
 ```
 
-Контейнер registry и сеть `docker-task5_default` удалены. Список контейнеров проекта пустой. Стек `custom-nginx-stack`, созданный через Portainer, относится к отдельному Compose-проекту и командой `down` из каталога `docker-task5` не удаляется.
+Контейнер registry и сеть `docker-task5_default` удалены. Список контейнеров проекта пустой.
 
-![Предупреждение об orphan-контейнере](screenshots/task5-09-orphan-warning.jpg)
-![Удаление orphan-контейнера Portainer](screenshots/task5-10-remove-orphans.jpg)
+Стек `custom-nginx-stack`, созданный через Portainer, относится к отдельному Compose-проекту и командой `down` из каталога `docker-task5` не удаляется.
+
 ![Остановка проекта одной командой и пустой список](screenshots/task5-11-down.jpg)
-
-## Документация
-
-- [Docker attach](https://docs.docker.com/reference/cli/docker/container/attach/)
-- [Host networking в Docker Desktop](https://docs.docker.com/engine/network/drivers/host/)
-- [Выбор Compose-файла](https://docs.docker.com/compose/intro/compose-application-model/)
-- [Compose include](https://docs.docker.com/reference/compose-file/include/)
-- [Развёртывание registry](https://distribution.github.io/distribution/about/deploying/)
-- [Архив старых выпусков Debian](https://www.debian.org/distrib/archive)
-
-
