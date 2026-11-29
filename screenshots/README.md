@@ -1,0 +1,28 @@
+# Скриншоты отчёта
+
+Включены все 24 скриншота из предоставленного набора Telegram Desktop. Файлы переименованы по разделам; содержимое изображений не изменено.
+
+- [task1-dockerhub.jpg](task1-dockerhub.jpg)
+- [task2-checks.jpg](task2-checks.jpg)
+- [task2-curl.jpg](task2-curl.jpg)
+- [task2-run-rename.jpg](task2-run-rename.jpg)
+- [task3-attach.jpg](task3-attach.jpg)
+- [task3-config.jpg](task3-config.jpg)
+- [task3-host-check.jpg](task3-host-check.jpg)
+- [task3-reload.jpg](task3-reload.jpg)
+- [task3-remove.jpg](task3-remove.jpg)
+- [task4-create.jpg](task4-create.jpg)
+- [task4-read.jpg](task4-read.jpg)
+- [task4-start.jpg](task4-start.jpg)
+- [task5-01-files.jpg](task5-01-files.jpg)
+- [task5-02-first-start.jpg](task5-02-first-start.jpg)
+- [task5-03-include.jpg](task5-03-include.jpg)
+- [task5-04-both-services.jpg](task5-04-both-services.jpg)
+- [task5-05-registry-push.jpg](task5-05-registry-push.jpg)
+- [task5-06-stack-editor.jpg](task5-06-stack-editor.jpg)
+- [task5-07-nginx-page.jpg](task5-07-nginx-page.jpg)
+- [task5-08-inspect-1.jpg](task5-08-inspect-1.jpg)
+- [task5-08-inspect-2.jpg](task5-08-inspect-2.jpg)
+- [task5-09-orphan-warning.jpg](task5-09-orphan-warning.jpg)
+- [task5-10-remove-orphans.jpg](task5-10-remove-orphans.jpg)
+- [task5-11-down.jpg](task5-11-down.jpg)
